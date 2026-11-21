@@ -232,10 +232,14 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
         $status_label = $match['status_label'] ?? '';
         $display_date = '';
         $date_pour_tri = $date_api;
+        $is_postponed = (empty($date_api) || $status_label === 'Reporté');
 
-        if (empty($date_api) || $status_label === 'Reporté') {
+        if ($is_postponed) {
             $display_date = "REPORTÉ";
-            if (!empty($match['initial_date'])) $date_pour_tri = $match['initial_date'];
+            if (!empty($match['initial_date'])) {
+                $date_pour_tri = $match['initial_date'];
+                $display_date .= "<br><small style='color:#888;'>(" . date("d/m/Y", strtotime($match['initial_date'])) . ")</small>";
+            }
         } else {
             $display_date = date("d/m/Y", strtotime($date_api));
         }
@@ -272,7 +276,7 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
         $adresse_gps = trim(implode(', ', array_filter([$adresse, trim($cp . ' ' . $ville)])));
 
         $google_cal_link = "";
-        if ($display_date !== 'REPORTÉ' && !empty($date_pour_tri)) {
+        if (!$is_postponed && !empty($date_pour_tri)) {
             $heure_format = str_replace(['H', 'h'], ':', $match['time'] ?? '00:00');
             $timestamp_start = strtotime(substr($date_pour_tri, 0, 10) . ' ' . $heure_format);
             if ($timestamp_start) {
@@ -359,8 +363,8 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
             'style_home' => $style_home,
             'style_away' => $style_away,
             'status' => [
-                'label' => ($home_score >= 0) ? ($is_forfeit_general ? 'Forfait Général' : ($is_forfeit ? 'Forfait' : 'Terminé')) : (($display_date === 'REPORTÉ' ? 'Reporté' : 'À venir')), 
-                'class' => ($home_score >= 0) ? 'badge-finished' : (($display_date === 'REPORTÉ') ? 'badge-postponed' : 'badge-upcoming')
+                'label' => ($home_score >= 0) ? ($is_forfeit_general ? 'Forfait Général' : ($is_forfeit ? 'Forfait' : 'Terminé')) : ($is_postponed ? 'Reporté' : 'À venir'), 
+                'class' => ($home_score >= 0) ? 'badge-finished' : ($is_postponed ? 'badge-postponed' : 'badge-upcoming')
             ],
             'vainqueur' => ($home_score >= 0) ? (($home_score > $away_score ? $home_team : ($away_score > $home_score ? $away_team : 'Nul'))) : 'À venir',
             'surface' => $match['terrain']['libelle_surface'] ?? '',
@@ -369,6 +373,11 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
             'match_url' => $match_url
         ];
     }
+
+    // Tri chronologique des matchs de la poule (inclut les matchs reportés à leur date d'origine)
+    usort($matches_formatted, function($a, $b) {
+        return strcmp($a['raw_date'], $b['raw_date']);
+    });
 
     if (!$mode_calendrier_seul) {
         foreach ($classement as $nom_brut => $vals) { 

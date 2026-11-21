@@ -146,17 +146,22 @@ $google_sub_url = "https://www.google.com/calendar/render?cid=" . urlencode($ics
                 if ($m['home'] !== $equipe_cible && $m['away'] !== $equipe_cible) continue;
             ?>
                 <tr>
-                    <td style="font-size: 0.9em; text-align: center;">
-                        <?php echo $m['display_date']; ?><br>
-                        <span style="font-size: 0.85em; color: #666;"><?php echo $m['heure']; ?></span>
-                        
-                        <?php if ($m['display_date'] !== 'REPORTÉ' && !empty($m['google_cal_link'])): ?>
-                            <a href="<?php echo $m['google_cal_link']; ?>" 
-                            target="_blank" 
-                            title="Ajouter à Google Calendar" 
-                            style="text-decoration:none; margin-left:3px; vertical-align: middle;">📅</a>
-                        <?php endif; ?>
-                    </td>
+<td style="font-size: 0.9em; text-align: center;">
+    <?php echo $m['display_date']; ?><br>
+    
+    <?php if ($m['status']['label'] !== 'Reporté'): ?>
+        <span style="font-size: 0.85em; color: #666;"><?php echo $m['heure']; ?></span>
+        
+        <?php if (!empty($m['google_cal_link'])): ?>
+            <a href="<?php echo $m['google_cal_link']; ?>" 
+            target="_blank" 
+            title="Ajouter à Google Calendar" 
+            style="text-decoration:none; margin-left:3px; vertical-align: middle;">📅</a>
+        <?php endif; ?>
+    <?php else: ?>
+        <span style="font-size: 0.8em; color: #999; text-decoration: line-through;"><?php echo $m['heure']; ?></span>
+    <?php endif; ?>
+</td>
                     
                     <td class="team-wrap" style="text-align: right; <?php echo $m['style_home']; ?>">
                         <?php echo $m['home_display']; ?> 
@@ -241,21 +246,25 @@ $google_sub_url = "https://www.google.com/calendar/render?cid=" . urlencode($ics
                     }
                 ?>
                     <tr style="<?php echo $current_bg; ?>">
-                        <td style="text-align: center;">
-                            <?php echo $m['display_date']; ?><br>
-                            
-                            <span style="font-size: 0.85em; color: #666;">
-                                <?php echo $m['heure']; ?>
-                                
-                                <div class="info-tooltip">?
-                                    <span class="tooltiptext">
-                                        <strong>Journée :</strong> <?php echo $m['journee']; ?><br>
-                                        <strong>Terrain :</strong> <?php echo $m['surface']; ?><br>
-                                        <span class="<?php echo $m['status']['class']; ?>"><?php echo $m['status']['label']; ?></span>
-                                    </span>
-                                </div>
-                            </span>
-                        </td>
+<td style="text-align: center;">
+    <?php echo $m['display_date']; ?><br>
+    
+    <span style="font-size: 0.85em; color: #666;">
+        <?php if ($m['status']['label'] === 'Reporté'): ?>
+            <span style="text-decoration: line-through; color: #999;"><?php echo $m['heure']; ?></span>
+        <?php else: ?>
+            <?php echo $m['heure']; ?>
+        <?php endif; ?>
+        
+        <div class="info-tooltip">?
+            <span class="tooltiptext">
+                <strong>Journée :</strong> <?php echo $m['journee']; ?><br>
+                <strong>Terrain :</strong> <?php echo $m['surface']; ?><br>
+                <span class="<?php echo $m['status']['class']; ?>"><?php echo $m['status']['label']; ?></span>
+            </span>
+        </div>
+    </span>
+</td>
                         
                         <td class="team-wrap" style="text-align: right; <?php echo $style_home_all; ?>">
                             <?php echo $home_name_html; ?>

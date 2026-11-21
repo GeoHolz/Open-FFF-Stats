@@ -67,13 +67,18 @@ $nom_club_complet = $donnees_globales['club']['nom_complet'] ?? 'Mon Club';
                             <td style="font-size: 0.9em; text-align: center;">
                                 <span class="badge-cat <?php echo $cat_class; ?>"><?php echo $m['categorie']; ?></span><br>
                                 <strong><?php echo $m['display_date']; ?></strong><br>
-                                <span style="font-size: 0.85em; color: #666;"><?php echo $m['heure']; ?></span>
                                 
-                                <?php if ($m['display_date'] !== 'REPORTÉ' && !empty($m['google_cal_link'])): ?>
-                                    <a href="<?php echo $m['google_cal_link']; ?>" 
-                                       target="_blank" 
-                                       title="Ajouter à Google Calendar" 
-                                       style="text-decoration:none; margin-left:3px; vertical-align: middle;">📅</a>
+                                <?php if ($m['status']['label'] !== 'Reporté'): ?>
+                                    <span style="font-size: 0.85em; color: #666;"><?php echo $m['heure']; ?></span>
+                                    
+                                    <?php if (!empty($m['google_cal_link'])): ?>
+                                        <a href="<?php echo $m['google_cal_link']; ?>" 
+                                           target="_blank" 
+                                           title="Ajouter à Google Calendar" 
+                                           style="text-decoration:none; margin-left:3px; vertical-align: middle;">📅</a>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <span style="font-size: 0.8em; color: #999; text-decoration: line-through;"><?php echo $m['heure']; ?></span>
                                 <?php endif; ?>
                             </td>
                             
@@ -88,7 +93,9 @@ $nom_club_complet = $donnees_globales['club']['nom_complet'] ?? 'Mon Club';
                             <!-- Score / Statut -->
                             <td style="text-align: center; font-weight: bold; background:#fdfdfd;">
                                 <?php echo $m['score_txt']; ?>
-                                <?php if ($m['is_forfeit']): ?>
+                                <?php if (!empty($m['is_forfeit_general'])): ?>
+                                    <br><small style="color:red; font-size:0.7em; display:block;">FORFAIT GÉNÉRAL</small>
+                                <?php elseif (!empty($m['is_forfeit'])): ?>
                                     <br><small style="color:red; font-size:0.7em; display:block;">FORFAIT</small>
                                 <?php endif; ?>
                             </td>

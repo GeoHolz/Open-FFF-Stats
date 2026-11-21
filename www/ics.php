@@ -34,7 +34,8 @@ foreach ($matches as $m) {
         continue;
     }
 
-    if ($m['display_date'] === 'REPORTÉ' || empty($m['raw_date'])) {
+    // On ignore les matchs reportés (suppression automatique dans les agendas synchronisés)
+    if (($m['status']['label'] ?? '') === 'Reporté' || empty($m['raw_date'])) {
         continue;
     }
 
@@ -47,7 +48,15 @@ foreach ($matches as $m) {
     $dtend   = date("Ymd\THis", $timestamp_start + 5400); 
     $uid     = md5($m['raw_date'] . $m['home'] . $m['away']) . "@open-fff-stats";
 
-    $summary = "Foot : " . $m['home_display'] . " vs " . $m['away_display'];
+    // Préfixe dans le titre de l'événement si forfait
+    $prefixe = "";
+    if (!empty($m['is_forfeit_general'])) {
+        $prefixe = "[FORFAIT GÉNÉRAL] ";
+    } elseif (!empty($m['is_forfeit'])) {
+        $prefixe = "[FORFAIT] ";
+    }
+
+    $summary = $prefixe . "Foot : " . $m['home_display'] . " vs " . $m['away_display'];
     $description = "Journée : " . $m['journee'] . "\\nStatut : " . $m['status']['label'];
     if (!empty($m['surface'])) {
         $description .= "\\nTerrain : " . $m['surface'];
