@@ -3,8 +3,8 @@
 require_once 'get_data.php';
 
 // 1. Récupération des paramètres de l'URL
-$compet_slug    = $_GET['compet'] ?? 'u11';
-$phase_demandee = isset($_GET['phase']) ? (int)$_GET['phase'] : null;
+$compet_slug     = $_GET['compet'] ?? 'u11';
+$phase_demandee  = isset($_GET['phase']) ? (int)$_GET['phase'] : null;
 $saison_demandee = $_GET['saison'] ?? '2025_2026';
 
 // 2. Appel de notre fonction
@@ -111,7 +111,12 @@ $google_sub_url = "https://www.google.com/calendar/render?cid=" . urlencode($ics
                             <?php if ($equipe['Logo']): ?>
                                 <img src="<?php echo $equipe['Logo']; ?>" style="width: 20px; vertical-align:middle; margin-right:5px;">
                             <?php endif; ?>
-                            <?php echo htmlspecialchars($equipe['Nom']); ?>
+                            <span class="team-filter-link" 
+                                  data-team="<?php echo htmlspecialchars($equipe['Nom']); ?>" 
+                                  title="Voir tous les matchs de <?php echo htmlspecialchars($equipe['Nom']); ?>"
+                                  style="cursor: pointer; border-bottom: 1px dashed #888;">
+                                <?php echo htmlspecialchars($equipe['Nom']); ?>
+                            </span>
                         </td>
                         <td style="font-weight:bold;"><?php echo $equipe['Points']; ?></td>
                         <td><?php echo $equipe['Joué']; ?></td>
@@ -146,25 +151,34 @@ $google_sub_url = "https://www.google.com/calendar/render?cid=" . urlencode($ics
                 if ($m['home'] !== $equipe_cible && $m['away'] !== $equipe_cible) continue;
             ?>
                 <tr>
-<td style="font-size: 0.9em; text-align: center;">
-    <?php echo $m['display_date']; ?><br>
-    
-    <?php if ($m['status']['label'] !== 'Reporté'): ?>
-        <span style="font-size: 0.85em; color: #666;"><?php echo $m['heure']; ?></span>
-        
-        <?php if (!empty($m['google_cal_link'])): ?>
-            <a href="<?php echo $m['google_cal_link']; ?>" 
-            target="_blank" 
-            title="Ajouter à Google Calendar" 
-            style="text-decoration:none; margin-left:3px; vertical-align: middle;">📅</a>
-        <?php endif; ?>
-    <?php else: ?>
-        <span style="font-size: 0.8em; color: #999; text-decoration: line-through;"><?php echo $m['heure']; ?></span>
-    <?php endif; ?>
-</td>
+                    <td style="font-size: 0.9em; text-align: center;">
+                        <?php echo $m['display_date']; ?><br>
+                        
+                        <?php if ($m['status']['label'] !== 'Reporté'): ?>
+                            <span style="font-size: 0.85em; color: #666;"><?php echo $m['heure']; ?></span>
+                            
+                            <?php if (!empty($m['google_cal_link'])): ?>
+                                <a href="<?php echo $m['google_cal_link']; ?>" 
+                                target="_blank" 
+                                title="Ajouter à Google Calendar" 
+                                style="text-decoration:none; margin-left:3px; vertical-align: middle;">📅</a>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <span style="font-size: 0.8em; color: #999; text-decoration: line-through;"><?php echo $m['heure']; ?></span>
+                        <?php endif; ?>
+                    </td>
                     
                     <td class="team-wrap" style="text-align: right; <?php echo $m['style_home']; ?>">
-                        <?php echo $m['home_display']; ?> 
+                        <?php if (!$mode_calendrier_seul): ?>
+                            <span class="team-filter-link" 
+                                  data-team="<?php echo htmlspecialchars($m['home_display']); ?>" 
+                                  title="Voir tous les matchs de <?php echo htmlspecialchars($m['home_display']); ?>"
+                                  style="cursor: pointer; border-bottom: 1px dashed #888;">
+                                <?php echo $m['home_display']; ?>
+                            </span>
+                        <?php else: ?>
+                            <?php echo $m['home_display']; ?>
+                        <?php endif; ?>
                         <?php if ($m['home_logo']): ?><img src="<?php echo $m['home_logo']; ?>" style="width:20px; vertical-align:middle; margin-left:4px;"><?php endif; ?>
                     </td>
                     <td style="text-align: center; font-weight: bold; background:#fdfdfd;">
@@ -177,7 +191,16 @@ $google_sub_url = "https://www.google.com/calendar/render?cid=" . urlencode($ics
                     </td>
                     <td class="team-wrap" style="text-align: left; <?php echo $m['style_away']; ?>">
                         <?php if ($m['away_logo']): ?><img src="<?php echo $m['away_logo']; ?>" style="width:20px; vertical-align:middle; margin-right:4px;"><?php endif; ?>
-                        <?php echo $m['away_display']; ?> 
+                        <?php if (!$mode_calendrier_seul): ?>
+                            <span class="team-filter-link" 
+                                  data-team="<?php echo htmlspecialchars($m['away_display']); ?>" 
+                                  title="Voir tous les matchs de <?php echo htmlspecialchars($m['away_display']); ?>"
+                                  style="cursor: pointer; border-bottom: 1px dashed #888;">
+                                <?php echo $m['away_display']; ?>
+                            </span>
+                        <?php else: ?>
+                            <?php echo $m['away_display']; ?>
+                        <?php endif; ?>
                     </td>
                     <td style="text-align: center;">
                         <?php if (!empty($m['match_url'])): ?>
@@ -199,8 +222,16 @@ $google_sub_url = "https://www.google.com/calendar/render?cid=" . urlencode($ics
         <!-- 3. TABLEAU TOUS LES MATCHS (Ignoré si mode_calendrier_seul) -->
         <hr>
 
-        <h2>Tous les matchs de la poule (<?php echo count($matches); ?>)</h2>
+        <h2 id="section-tous-matchs">Tous les matchs de la poule (<span id="match-count"><?php echo count($matches); ?></span>)</h2>
         
+        <!-- BANDEAU DE FILTRE ACTIF -->
+        <div id="filter-banner" style="display: none; align-items: center; justify-content: space-between; background: #e8f4fd; border: 1px solid #b6d4fe; color: #084298; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 0.9em;">
+            <span>🔍 Matchs de : <strong id="filter-team-name"></strong></span>
+            <button type="button" id="reset-filter-btn" style="background: #0d6efd; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.85em;">
+                Tout afficher ✕
+            </button>
+        </div>
+
         <?php 
         $previous_date = null; 
         $current_bg = ''; 
@@ -245,29 +276,37 @@ $google_sub_url = "https://www.google.com/calendar/render?cid=" . urlencode($ics
                         }
                     }
                 ?>
-                    <tr style="<?php echo $current_bg; ?>">
-<td style="text-align: center;">
-    <?php echo $m['display_date']; ?><br>
-    
-    <span style="font-size: 0.85em; color: #666;">
-        <?php if ($m['status']['label'] === 'Reporté'): ?>
-            <span style="text-decoration: line-through; color: #999;"><?php echo $m['heure']; ?></span>
-        <?php else: ?>
-            <?php echo $m['heure']; ?>
-        <?php endif; ?>
-        
-        <div class="info-tooltip">?
-            <span class="tooltiptext">
-                <strong>Journée :</strong> <?php echo $m['journee']; ?><br>
-                <strong>Terrain :</strong> <?php echo $m['surface']; ?><br>
-                <span class="<?php echo $m['status']['class']; ?>"><?php echo $m['status']['label']; ?></span>
-            </span>
-        </div>
-    </span>
-</td>
+                    <tr data-home="<?php echo htmlspecialchars($m['home_display']); ?>" 
+                        data-away="<?php echo htmlspecialchars($m['away_display']); ?>" 
+                        data-raw-date="<?php echo htmlspecialchars($m['raw_date']); ?>"
+                        style="<?php echo $current_bg; ?>">
+                        <td style="text-align: center;">
+                            <?php echo $m['display_date']; ?><br>
+                            
+                            <span style="font-size: 0.85em; color: #666;">
+                                <?php if ($m['status']['label'] === 'Reporté'): ?>
+                                    <span style="text-decoration: line-through; color: #999;"><?php echo $m['heure']; ?></span>
+                                <?php else: ?>
+                                    <?php echo $m['heure']; ?>
+                                <?php endif; ?>
+                                
+                                <div class="info-tooltip">?
+                                    <span class="tooltiptext">
+                                        <strong>Journée :</strong> <?php echo $m['journee']; ?><br>
+                                        <strong>Terrain :</strong> <?php echo $m['surface']; ?><br>
+                                        <span class="<?php echo $m['status']['class']; ?>"><?php echo $m['status']['label']; ?></span>
+                                    </span>
+                                </div>
+                            </span>
+                        </td>
                         
                         <td class="team-wrap" style="text-align: right; <?php echo $style_home_all; ?>">
-                            <?php echo $home_name_html; ?>
+                            <span class="team-filter-link" 
+                                  data-team="<?php echo htmlspecialchars($m['home_display']); ?>" 
+                                  title="Filtrer les matchs de <?php echo htmlspecialchars($m['home_display']); ?>"
+                                  style="cursor: pointer;">
+                                <?php echo $home_name_html; ?>
+                            </span>
                             <?php if ($m['home_logo']): ?><img src="<?php echo $m['home_logo']; ?>" style="width:20px; vertical-align:middle; margin-left:4px;"><?php endif; ?>
                         </td>
                         
@@ -282,7 +321,12 @@ $google_sub_url = "https://www.google.com/calendar/render?cid=" . urlencode($ics
                         
                         <td class="team-wrap" style="text-align: left; <?php echo $style_away_all; ?>">
                             <?php if ($m['away_logo']): ?><img src="<?php echo $m['away_logo']; ?>" style="width:20px; vertical-align:middle; margin-right:4px;"><?php endif; ?>
-                            <?php echo $away_name_html; ?>
+                            <span class="team-filter-link" 
+                                  data-team="<?php echo htmlspecialchars($m['away_display']); ?>" 
+                                  title="Filtrer les matchs de <?php echo htmlspecialchars($m['away_display']); ?>"
+                                  style="cursor: pointer;">
+                                <?php echo $away_name_html; ?>
+                            </span>
                         </td>
                         
                         <td style="text-align: center;">
@@ -310,5 +354,85 @@ $google_sub_url = "https://www.google.com/calendar/render?cid=" . urlencode($ics
         <p>Propulsé par <a href="https://github.com/GeoHolz/Open-FFF-Stats/" target="_blank">Open-FFF-Stats</a> • <?php echo htmlspecialchars($nom_club_footer); ?></p>
     </div>
     </div>
+
+    <?php if (!$mode_calendrier_seul): ?>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterLinks = document.querySelectorAll('.team-filter-link');
+        const rows = document.querySelectorAll('#match_detail tbody tr');
+        const filterBanner = document.getElementById('filter-banner');
+        const filterTeamName = document.getElementById('filter-team-name');
+        const resetBtn = document.getElementById('reset-filter-btn');
+        const matchCount = document.getElementById('match-count');
+        const targetSection = document.getElementById('section-tous-matchs');
+
+        let activeTeam = null;
+
+        function applyTeamFilter(teamName, shouldScroll = true) {
+            if (activeTeam === teamName) {
+                resetFilter();
+                return;
+            }
+
+            activeTeam = teamName;
+            let visibleCount = 0;
+
+            rows.forEach((row) => {
+                const home = row.getAttribute('data-home');
+                const away = row.getAttribute('data-away');
+
+                if (home === teamName || away === teamName) {
+                    row.style.display = '';
+                    row.style.backgroundColor = (visibleCount % 2 === 1) ? '#f9f9f9' : '#ffffff';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            filterTeamName.textContent = teamName;
+            matchCount.textContent = visibleCount;
+            filterBanner.style.display = 'flex';
+
+            if (shouldScroll && targetSection) {
+                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function resetFilter() {
+            activeTeam = null;
+            let prevDate = null;
+            let currentBg = '';
+
+            rows.forEach((row) => {
+                const rawDate = row.getAttribute('data-raw-date');
+                if (prevDate !== rawDate && prevDate !== null) {
+                    currentBg = (currentBg === '') ? '#f0f0f0' : '';
+                }
+                prevDate = rawDate;
+
+                row.style.display = '';
+                row.style.backgroundColor = currentBg;
+            });
+
+            matchCount.textContent = rows.length;
+            filterBanner.style.display = 'none';
+        }
+
+        filterLinks.forEach((link) => {
+            link.addEventListener('click', function () {
+                const team = this.getAttribute('data-team');
+                if (team) {
+                    applyTeamFilter(team, true);
+                }
+            });
+        });
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', resetFilter);
+        }
+    });
+    </script>
+    <?php endif; ?>
 </body>
 </html>
