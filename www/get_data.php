@@ -130,11 +130,11 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
     if ($doit_telecharger) {
         // Si cl_no est présent (ex: U14), on utilise la route /matchs avec filtre clNo
         if (!empty($api['cl_no'])) {
-            $url = "https://api-dofa.fff.fr/api/compets/{$api['compet_id']}/phases/{$api['phase_id']}/poules/{$api['poule_id']}/matchs?clNo={$api['cl_no']}&page=1";
+            $url = "https://api-dofa.fff.fr/api/compets/{$api['compet_id']}/phases/{$api['phase_id']}/poules/{$api['poule_id']}/matchs?clNo={$api['cl_no']}&page=1&itemsPerPage=100";
         } else {
             // Route classique /resultat pour les autres catégories
             $url = "https://api-dofa.fff.fr/api/compets/{$api['compet_id']}/phases/{$api['phase_id']}/poules/{$api['poule_id']}/resultat";
-            $url .= "?ma_dat%5Bafter%5D={$api['date_start']}&ma_dat%5Bbefore%5D={$api['date_end']}";
+            $url .= "?ma_dat%5Bafter%5D={$api['date_start']}&ma_dat%5Bbefore%5D={$api['date_end']}&itemsPerPage=100";
         }
 
         $ch = curl_init();
@@ -234,14 +234,17 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
         $date_pour_tri = $date_api;
         $is_postponed = (empty($date_api) || $status_label === 'Reporté');
 
+        $date_clean = !empty($date_api) ? date("d/m/Y", strtotime($date_api)) : '';
+        $initial_date_clean = !empty($match['initial_date']) ? date("d/m/Y", strtotime($match['initial_date'])) : '';
+
         if ($is_postponed) {
             $display_date = "REPORTÉ";
             if (!empty($match['initial_date'])) {
                 $date_pour_tri = $match['initial_date'];
-                $display_date .= "<br><small style='color:#888;'>(" . date("d/m/Y", strtotime($match['initial_date'])) . ")</small>";
+                $display_date .= "<br><small style='color:#888;'>(" . $initial_date_clean . ")</small>";
             }
         } else {
-            $display_date = date("d/m/Y", strtotime($date_api));
+            $display_date = $date_clean;
         }
 
         $raw_date_str = substr($date_pour_tri ?? '', 0, 10);
@@ -269,11 +272,13 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
             }
         }
 
-        // Formatage de l'adresse du terrain pour GPS / Google / ICS
-        $adresse = $match['terrain']['address'] ?? '';
-        $cp      = $match['terrain']['zip_code'] ?? '';
-        $ville   = $match['terrain']['city'] ?? '';
-        $adresse_gps = trim(implode(', ', array_filter([$adresse, trim($cp . ' ' . $ville)])));
+        // Formatage de l'adresse du terrain pour GPS / Google / ICS / Popup
+        $terrain_name = $match['terrain']['name'] ?? '';
+        $adresse      = $match['terrain']['address'] ?? '';
+        $cp           = $match['terrain']['zip_code'] ?? '';
+        $ville        = $match['terrain']['city'] ?? '';
+        $adresse_gps  = trim(implode(', ', array_filter([$adresse, trim($cp . ' ' . $ville)])));
+        $maps_url     = !empty($adresse_gps) ? "https://www.google.com/maps/search/?api=1&query=" . urlencode($adresse_gps) : "";
 
         $google_cal_link = "";
         if (!$is_postponed && !empty($date_pour_tri)) {
@@ -347,7 +352,14 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
         }
 
         $matches_formatted[] = [
+            'ma_no' => $ma_no,
+            'competition_name' => $match['competition']['name'] ?? '',
+            'poule_name' => $match['poule']['name'] ?? '',
             'raw_date' => $raw_date_str,
+            'date_clean' => $date_clean,
+            'initial_date_clean' => $initial_date_clean,
+            'is_postponed' => $is_postponed,
+            'is_inverted' => ($match['ma_inver'] ?? 'N') === 'O',
             'display_date' => $display_date,
             'heure' => $match['time'] ?? '',
             'journee' => $match['poule_journee']['name'] ?? '',
@@ -367,8 +379,10 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
                 'class' => ($home_score >= 0) ? 'badge-finished' : ($is_postponed ? 'badge-postponed' : 'badge-upcoming')
             ],
             'vainqueur' => ($home_score >= 0) ? (($home_score > $away_score ? $home_team : ($away_score > $home_score ? $away_team : 'Nul'))) : 'À venir',
+            'terrain_name' => $terrain_name,
             'surface' => $match['terrain']['libelle_surface'] ?? '',
             'address_gps' => $adresse_gps,
+            'maps_url' => $maps_url,
             'google_cal_link' => $google_cal_link,
             'match_url' => $match_url
         ];

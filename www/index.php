@@ -22,23 +22,19 @@ $saison_master = $config_brut['saison_par_defaut'] ?? '2025_2026';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suivi des Championnats</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Coup d'Envoi - Suivi des Championnats</title>
+    <link rel="stylesheet" href="style.css?v=<?php echo filemtime('style.css'); ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
 </head>
 <body>
+    <?php include 'header.php'; ?>
+
     <div class="container">
         <h1>⚽ Suivi des Championnats</h1>
         <p>Bienvenue sur le portail de suivi des championnats en temps réel, alimenté par les données officielles de la FFF.</p>
-
-        <!-- ENCADRÉ D'INFORMATION CHAMPIONNAT VS COUPES -->
-        <div style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 12px 15px; border-radius: 6px; margin: 15px 0 20px 0; font-size: 0.88em; text-align: left; line-height: 1.4;">
-            📌 <strong>Information aux parents et éducateurs :</strong><br>
-            Cet outil recense uniquement les matchs et classements des <strong>championnats réguliers</strong>. Les rencontres de Coupe (Coupe FFF, Festival Pitch U13, etc.) et les matchs amicaux ne sont pas intégrés ici. Seuls les entraîneurs détiennent les informations officielles pour l'ensemble des convocations.
-        </div>
 
         <div class="saison-selector" style="margin: 10px 0 10px 0; background: #f8f9fa; padding: 10px; border-radius: 5px; display: inline-block;">
             <label for="saison" style="font-weight: bold; margin-right: 10px;">Saison :</label>
@@ -80,8 +76,14 @@ $saison_master = $config_brut['saison_par_defaut'] ?? '2025_2026';
                 </a>
             <?php endforeach; ?>
         </div>
+
+        <!-- ENCADRÉ D'INFORMATION CHAMPIONNAT VS COUPES -->
+        <div style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 12px 15px; border-radius: 6px; margin: 30px 0 20px 0; font-size: 0.88em; text-align: left; line-height: 1.4;">
+            📌 <strong>Information aux parents et éducateurs :</strong><br>
+            Cet outil recense uniquement les matchs et classements des <strong>championnats réguliers</strong>. Les rencontres de Coupe (Coupe FFF, Festival Pitch U13, etc.) et les matchs amicaux ne sont pas intégrés ici. Seuls les entraîneurs détiennent les informations officielles pour l'ensemble des convocations.
+        </div>
         
-        <p style="font-size: 0.85em; margin-top: 40px; color: #aaa;">Mise à jour automatique toutes les 2 heures.</p>
+        <p style="font-size: 0.85em; margin-top: 20px; color: #aaa;">Mise à jour automatique toutes les 2 heures.</p>
 
         <?php 
         $nom_club_footer = $config_brut['club']['nom_complet'] ?? 'Mon Club'; 
@@ -97,7 +99,7 @@ $saison_master = $config_brut['saison_par_defaut'] ?? '2025_2026';
                          alt="GitHub">
                     Open-FFF-Stats
                 </a> 
-                • <?php echo htmlspecialchars($nom_club_footer); ?>
+- <?php echo htmlspecialchars($nom_club_footer); ?>
             </p>
         </div>
     </div>
