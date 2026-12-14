@@ -1,5 +1,5 @@
 # Fichiers de configuration sensibles
-www/config.json
+www/config/config.json
 
 # Tous les fichiers de cache (u10, u11, u12, u13, etc.)
 www/cache_*.json
