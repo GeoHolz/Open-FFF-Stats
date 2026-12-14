@@ -89,7 +89,7 @@ function renderMatchCard(array $m, array $options = []): void {
                 <?php endif; ?>
                 <span class="match-card-date"><?php echo $m['display_date']; ?></span>
                 <span class="match-card-time <?php echo $is_postponed ? 'is-postponed' : ''; ?>">
-                    • <?php echo $m['heure']; ?>
+                    - <?php echo $m['heure']; ?>
                 </span>
             </div>
             <span class="match-card-mobile-hint">ℹ️</span>
@@ -183,6 +183,18 @@ function renderMatchModal(): void {
                     <img x-show="selectedMatch?.away_logo" :src="selectedMatch?.away_logo || ''" alt="">
                     <span x-text="selectedMatch?.away_display || selectedMatch?.away || ''"></span>
                 </div>
+            </div>
+
+            <div class="modal-first-leg" x-show="selectedMatch?.first_leg">
+                <span class="modal-first-leg-tag">🔄 Match aller</span>
+                <span class="modal-first-leg-score">
+                    <span x-text="selectedMatch?.first_leg?.home_display"></span>
+                    <strong x-text="' ' + (selectedMatch?.first_leg?.score_txt || '') + ' '"></strong>
+                    <span x-text="selectedMatch?.first_leg?.away_display"></span>
+                </span>
+<span class="modal-first-leg-meta"
+                      x-show="selectedMatch?.first_leg?.date"
+                      x-text="'(' + (selectedMatch?.first_leg?.journee ? 'J' + selectedMatch.first_leg.journee + ' • ' : '') + (selectedMatch?.first_leg?.date || '') + ')'"></span>
             </div>
 
             <div class="match-modal-details">

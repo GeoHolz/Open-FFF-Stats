@@ -103,18 +103,62 @@ document.addEventListener('alpine:init', () => {
     }));
 
     // ============================================================
-    // 2. COMPOSANT TABLEAU DE MATCHS & CLASSEMENT (Modale + Filtres)
+    // 2. COMPOSANT TABLEAU DE MATCHS & CLASSEMENT (Onglets FotMob + Filtres)
     // ============================================================
-    Alpine.data('matchBoard', (totalMatches = 0, matchesMeta = []) => ({
+    Alpine.data('matchBoard', (totalMatches = 0, matchesMeta = [], initialTab = 'classement') => ({
+        activeTab: initialTab,
         selectedMatch: null,
-        activeTeam: null,
+        activeTeam: 'all',
         standingsView: 'simple',
-        showAllClubMatches: false,
-        showAllPoolMatches: false,
         showAllGlobalMatches: false,
         selectedCategory: 'all',
         totalMatches,
         matchesMeta,
+
+        // --- Navigation par onglets (Classement / Matchs) ---
+init() {
+            if (this.activeTab === 'matchs') {
+                this.scrollToCurrentRound();
+            }
+        },
+
+        // --- Navigation par onglets (Classement / Matchs) ---
+scrollToCurrentRound() {
+            this.$nextTick(() => {
+                const relevant = this.matchesMeta.filter((m) =>
+                    this.activeTeam === 'all' || m.home === this.activeTeam || m.away === this.activeTeam
+                );
+
+                // 1re journée réellement à venir (non reportée), sinon dernière journée jouée
+                const nextMatch = relevant.find((m) => m.upcoming && !m.postponed && m.raw_date);
+                const playedMatches = relevant.filter((m) => !m.upcoming && !m.postponed && m.raw_date);
+                const targetDate = nextMatch
+                    ? nextMatch.raw_date
+                    : (playedMatches.length ? playedMatches[playedMatches.length - 1].raw_date : null);
+
+                if (targetDate) {
+                    const divider = document.querySelector(`.match-date-divider[data-raw-date="${CSS.escape(targetDate)}"]`);
+                    if (divider) {
+                        divider.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        return;
+                    }
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        },
+
+        switchTab(tab) {
+            this.activeTab = tab;
+            if (tab === 'matchs') {
+                this.scrollToCurrentRound();
+            }
+        },
+
+        selectTeamAndViewMatches(teamName) {
+            this.activeTeam = teamName;
+            this.activeTab = 'matchs';
+            this.scrollToCurrentRound();
+        },
 
         // --- Gestion de la modale ---
         openModal(matchData) {
@@ -151,45 +195,34 @@ document.addEventListener('alpine:init', () => {
             return `${m.date_clean || 'Date non définie'}${m.heure ? ' à ' + m.heure : ''}`;
         },
 
-        // --- Filtre par équipe & journées clés (show.php) ---
+        // --- Filtre par équipe dans l'onglet Matchs (show.php) ---
         toggleTeam(teamName) {
-            if (this.activeTeam === teamName) {
-                this.activeTeam = null;
-                return;
-            }
-            this.activeTeam = teamName;
-            const target = document.getElementById('section-tous-matchs');
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            this.activeTeam = (this.activeTeam === teamName) ? 'all' : teamName;
         },
 
-        isPoolMatchVisible(home, away, isKeyRound) {
-            if (this.activeTeam) {
+        isPoolMatchVisible(home, away, isKeyRound = true) {
+            if (this.activeTeam && this.activeTeam !== 'all') {
                 return home === this.activeTeam || away === this.activeTeam;
             }
-            if (this.showAllPoolMatches) {
-                return true;
-            }
-            return Boolean(isKeyRound);
+            return true;
         },
 
-        isPoolDividerVisible(hasKeyRound) {
-            if (this.activeTeam) return false;
-            if (this.showAllPoolMatches) return true;
-            return Boolean(hasKeyRound);
+        isPoolDateVisible(rawDate) {
+            if (!this.activeTeam || this.activeTeam === 'all') {
+                return true;
+            }
+            return this.matchesMeta.some(
+                (m) => m.raw_date === rawDate && (m.home === this.activeTeam || m.away === this.activeTeam)
+            );
         },
 
         get visiblePoolMatchCount() {
-            if (this.activeTeam) {
+            if (this.activeTeam && this.activeTeam !== 'all') {
                 return this.matchesMeta.filter(
                     (m) => m.home === this.activeTeam || m.away === this.activeTeam
                 ).length;
             }
-            if (this.showAllPoolMatches) {
-                return this.totalMatches;
-            }
-            return this.matchesMeta.filter((m) => m.is_key_round).length;
+            return this.totalMatches;
         },
 
         // --- Filtres rapides par catégorie & journées clés (global.php) ---

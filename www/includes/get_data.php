@@ -423,7 +423,29 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
     usort($matches_formatted, function($a, $b) {
         return strcmp($a['raw_date'], $b['raw_date']);
     });
+// Détection automatique du match aller pour les rencontres retour
+    $first_meetings = [];
+    foreach ($matches_formatted as &$mf) {
+        $pair = [$mf['home_display'], $mf['away_display']];
+        sort($pair, SORT_STRING);
+        $pair_key = implode('|||', $pair);
 
+        if (!isset($first_meetings[$pair_key])) {
+            $first_meetings[$pair_key] = $mf;
+        } else {
+            $prev = $first_meetings[$pair_key];
+            if (($prev['vainqueur'] ?? 'À venir') !== 'À venir' && $prev['score_txt'] !== 'vs') {
+                $mf['first_leg'] = [
+                    'home_display' => $prev['home_display'],
+                    'away_display' => $prev['away_display'],
+                    'score_txt'    => $prev['score_txt'],
+                    'date'         => $prev['date_clean'] ?: $prev['initial_date_clean'],
+                    'journee'      => $prev['journee'] ?? '',
+                ];
+            }
+        }
+    }
+    unset($mf);
     if (!$mode_calendrier_seul) {
         foreach ($classement as $nom_brut => $vals) { 
             $classement[$nom_brut]['Diff'] = $vals['BP'] - $vals['BC'];

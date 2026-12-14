@@ -139,7 +139,7 @@ body {
 .container {
     background-color: var(--bg-container);
     border: 1px solid var(--border-subtle);
-    padding: 28px 36px;
+    padding: 24px 36px 28px 36px;
     margin: 20px auto;
     border-radius: 16px;
     box-shadow: var(--shadow-container);
@@ -168,7 +168,8 @@ body {
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border-subtle);
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 100;
 }
 
@@ -227,7 +228,6 @@ body {
     white-space: nowrap;
 }
 
-/* Bloc empilé Club + Sous-titre page (ex: ES WEPPES / U11 • POULE J) */
 .app-club-stack {
     display: flex;
     flex-direction: column;
@@ -256,7 +256,6 @@ body {
     max-width: 180px;
 }
 
-/* Contrôles à droite du header : Pilule Saison/Phase + Bouton Menu */
 .header-controls {
     display: inline-flex;
     align-items: center;
@@ -439,6 +438,7 @@ h2 {
     font-weight: 800;
     padding: 2px 9px;
     border-radius: 20px;
+    white-space: nowrap;
 }
 
 p {
@@ -451,6 +451,129 @@ hr {
     border: none;
     border-top: 1px solid var(--border-subtle);
     margin: 32px 0;
+}
+
+/*
+====================================
+1 ter. Barre Sticky Unifiée Onglets + Équipe (show.php)
+====================================
+*/
+
+.sticky-subnav-dock {
+    position: sticky;
+    top: 51px;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.fotmob-tab-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.9em;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fotmob-tab-btn:hover {
+    color: var(--text-heading);
+    background-color: var(--bg-surface-hover);
+}
+
+.fotmob-tab-btn.is-active {
+    background-color: var(--accent-pitch);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+}
+
+.fotmob-tab-btn.is-compact {
+    flex: 0 0 auto;
+    background-color: var(--bg-container);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+}
+
+.fotmob-tab-btn.is-compact:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.fotmob-tab-count {
+    font-size: 0.78em;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.inline-team-filter {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.inline-team-filter select {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--accent-pitch-border);
+    background-color: var(--bg-container);
+    color: var(--text-heading);
+    font-family: inherit;
+    font-size: 0.86em;
+    font-weight: 700;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
+.inline-team-filter select:focus {
+    outline: none;
+    border-color: var(--accent-pitch);
+}
+
+.btn-clear-team-compact {
+    flex-shrink: 0;
+    width: 34px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--lose-bg);
+    color: var(--lose-text);
+    border: 1px solid var(--lose-border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.85em;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.btn-clear-team-compact:hover {
+    opacity: 0.85;
 }
 
 /*
@@ -591,7 +714,7 @@ hr {
 
 .table-responsive {
     overflow-x: auto; 
-    margin-bottom: 20px;
+    margin-bottom: 8px;
     border-radius: 12px;
     border: 1px solid var(--border-subtle);
     background: var(--bg-card);
@@ -774,6 +897,7 @@ table.standings-table td:not(.col-equipe) {
     display: flex;
     align-items: center;
     gap: 8px;
+    scroll-margin-top: 105px;
 }
 
 .match-date-divider::after {
@@ -781,6 +905,23 @@ table.standings-table td:not(.col-equipe) {
     flex: 1;
     height: 1px;
     background-color: var(--border-subtle);
+}
+
+.match-date-divider.is-current-round {
+    color: var(--accent-pitch);
+}
+
+.round-anchor-badge {
+    background-color: var(--accent-pitch-bg);
+    color: var(--accent-pitch);
+    border: 1px solid var(--accent-pitch-border);
+    font-size: 0.85em;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 10px;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
 }
 
 .match-card {
@@ -1000,36 +1141,6 @@ table.standings-table td:not(.col-equipe) {
     border-bottom-color: transparent;
 }
 
-#filter-banner {
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background-color: var(--accent-primary-bg);
-    border: 1px solid var(--accent-primary-border);
-    color: var(--accent-primary);
-    padding: 10px 14px;
-    border-radius: 10px;
-    margin-bottom: 14px;
-    font-size: 0.92em;
-}
-
-#reset-filter-btn {
-    background-color: var(--accent-pitch);
-    color: #ffffff;
-    border: none;
-    padding: 6px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 700;
-    font-size: 0.85em;
-    white-space: nowrap;
-    transition: background-color 0.2s ease;
-}
-
-#reset-filter-btn:hover {
-    background-color: var(--accent-pitch-hover);
-}
-
 dialog.match-modal {
     background-color: var(--bg-modal);
     border: 1px solid var(--border-strong);
@@ -1164,7 +1275,37 @@ dialog.match-modal::backdrop {
     padding: 16px 12px;
     margin-bottom: 16px;
 }
+.modal-first-leg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background-color: var(--accent-primary-bg);
+    border: 1px solid var(--accent-primary-border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin: -8px 0 16px 0;
+    font-size: 0.84em;
+    color: var(--text-main);
+    text-align: center;
+}
 
+.modal-first-leg-tag {
+    font-weight: 800;
+    color: var(--accent-primary);
+}
+
+.modal-first-leg-score strong {
+    color: var(--text-heading);
+    font-weight: 800;
+    padding: 0 2px;
+}
+
+.modal-first-leg-meta {
+    color: var(--text-muted);
+    font-size: 0.92em;
+}
 .modal-team {
     flex: 1;
     display: flex;
@@ -1395,7 +1536,7 @@ dialog.match-modal::backdrop {
 */
 
 .footer {
-    margin-top: 40px;
+    margin-top: 36px;
     padding-top: 18px;
     border-top: 1px solid var(--border-subtle);
     font-size: 0.86em;
@@ -1447,7 +1588,6 @@ dialog.match-modal::backdrop {
         height: 30px;
     }
 
-    /* On garde uniquement le logo sur petit écran pour libérer tout l'espace */
     .app-name {
         display: none;
     }
@@ -1489,10 +1629,36 @@ dialog.match-modal::backdrop {
     }
 
     .container {
-        padding: 18px 12px;
+        padding: 14px 12px 18px 12px;
         margin: 10px auto;
         width: 96%; 
         border-radius: 12px;
+    }
+
+    .sticky-subnav-dock {
+        top: 46px;
+        margin-bottom: 12px;
+    }
+
+    .fotmob-tab-btn {
+        height: 34px;
+        padding: 0 9px;
+        font-size: 0.84em;
+    }
+
+    .inline-team-filter select {
+        height: 34px;
+        padding: 0 8px;
+        font-size: 0.82em;
+    }
+
+    .btn-clear-team-compact {
+        width: 32px;
+        height: 34px;
+    }
+
+    .match-date-divider {
+        scroll-margin-top: 96px;
     }
 
     h1 {
@@ -1608,17 +1774,6 @@ dialog.match-modal::backdrop {
         color: var(--accent-primary);
         font-size: 0.95em;
         font-weight: 700;
-    }
-
-    #filter-banner {
-        flex-direction: column;
-        text-align: center;
-        padding: 10px;
-    }
-
-    #reset-filter-btn {
-        width: 100%;
-        padding: 8px 12px;
     }
 
     .match-modal-content {
