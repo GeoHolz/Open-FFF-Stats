@@ -1,0 +1,148 @@
+{
+    "club": {
+        "nom_court": "ES WEPPES",
+        "nom_complet": "ES Weppes",
+        "cl_no": "24972"
+    },
+    "saison_par_defaut": "2026_2027",
+    "saisons": {
+        "2025_2026": {
+            "u10": {
+                "titre": "Championnat U10",
+                "equipe_cible": "WEPPES ES",
+                "phases": {
+                    "1": {
+                        "compet_id": "444091",
+                        "poule_id": "14",
+                        "date_start": "2025-09-01",
+                        "date_end": "2025-12-31"
+                    },
+                    "2": {
+                        "compet_id": "444091",
+                        "poule_id": "18",
+                        "date_start": "2026-01-01",
+                        "date_end": "2026-08-08"
+                    }
+                }
+            },
+            "u11": {
+                "titre": "Championnat U11",
+                "equipe_cible": "WEPPES ES",
+                "phases": {
+                    "1": {
+                        "compet_id": "444088",
+                        "poule_id": "11",
+                        "date_start": "2025-09-01",
+                        "date_end": "2025-12-31"
+                    },
+                    "2": {
+                        "compet_id": "444088",
+                        "poule_id": "10",
+                        "date_start": "2026-01-01",
+                        "date_end": "2026-08-08"
+                    }
+                }
+            },
+            "u12": {
+                "titre": "Championnat U12",
+                "equipe_cible": "WEPPES ES",
+                "phases": {
+                    "1": {
+                        "compet_id": "444086",
+                        "poule_id": "10",
+                        "date_start": "2025-09-01",
+                        "date_end": "2025-12-31"
+                    },
+                    "2": {
+                        "compet_id": "444086",
+                        "poule_id": "16",
+                        "date_start": "2026-01-01",
+                        "date_end": "2026-08-08"
+                    }
+                }
+            },
+            "u13": {
+                "titre": "Championnat U13",
+                "equipe_cible": "WEPPES ES",
+                "phases": {
+                    "1": {
+                        "compet_id": "444073",
+                        "poule_id": "9",
+                        "date_start": "2025-09-01",
+                        "date_end": "2025-12-31"
+                    },
+                    "2": {
+                        "compet_id": "444073",
+                        "poule_id": "17",
+                        "date_start": "2026-01-01",
+                        "date_end": "2026-08-08"
+                    }
+                }
+            }
+        },
+        "2026_2027": {
+            "u10": {
+                "titre": "Championnat U10",
+                "equipe_cible": "WEPPES ES",
+                "phases": {
+                    "1": {
+                        "compet_id": "454824",
+                        "poule_id": "22",
+                        "date_start": "2026-09-01",
+                        "date_end": "2027-01-31"
+                    }
+                }
+            },
+            "u11": {
+                "titre": "Championnat U11",
+                "equipe_cible": "WEPPES ES",
+                "phases": {
+                    "1": {
+                        "compet_id": "454956",
+                        "poule_id": "12",
+                        "date_start": "2026-09-01",
+                         "date_end": "2027-01-31"
+                    }
+                }
+            },
+            "u12": {
+                "titre": "Championnat U12",
+                "equipe_cible": "WEPPES ES",
+                "phases": {
+                    "1": {
+                        "compet_id": "454968",
+                        "poule_id": "14",
+                        "date_start": "2026-09-01",
+                         "date_end": "2027-01-31"
+                    }
+                }
+            },
+            "u13": {
+                "titre": "Championnat U13",
+                "equipe_cible": "WEPPES ES",
+                "phases": {
+                    "1": {
+                        "compet_id": "455004",
+                        "poule_id": "14",
+                        "date_start": "2026-09-01",
+                        "date_end": "2027-01-31"
+                    }
+                }
+            },
+            "u14": {
+                "titre": "Championnat U14",
+                "equipe_cible": "WEPPES ES",
+                "mode_calendrier_seul": true,
+                "phases": {
+                    "1": {
+                        "compet_id": "457577",
+                        "poule_id": "1",
+                        "cl_no": "24972",
+                        "date_start": "2026-09-01",
+                         "date_end": "2027-01-31"
+                    }
+                }
+            }
+        }
+    }
+}

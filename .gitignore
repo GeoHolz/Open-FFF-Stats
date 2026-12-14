@@ -9,7 +9,7 @@ www/cache*
 www/archives/
 docker-compose.yml
 www.BCK/
-www.BCK.NEW/
+www.BCK.TABLE/
 # Scripts et logs
 *.sh
 *.log

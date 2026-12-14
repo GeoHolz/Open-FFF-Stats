@@ -1,6 +1,6 @@
 <?php
 // ics.php
-require_once 'get_data.php';
+require_once __DIR__ . '/includes/get_data.php';
 
 $compet_slug = $_GET['compet'] ?? null;
 $saison      = $_GET['saison'] ?? null;

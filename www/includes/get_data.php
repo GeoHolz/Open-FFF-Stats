@@ -1,9 +1,9 @@
 <?php
-// get_data.php
+// includes/get_data.php
 date_default_timezone_set('Europe/Paris');
 
-function recupererCalendrierGlobal($saison = null) {
-    $config_file = "config.json";
+function recupererCalendrierGlobal($saison = null, $phase_demandee = null) {
+    $config_file = __DIR__ . "/../config/config.json";
     $config_json = @file_get_contents($config_file);
     if (!$config_json) die("Erreur : Fichier de configuration unique introuvable.");
     
@@ -17,9 +17,16 @@ function recupererCalendrierGlobal($saison = null) {
 
     $competitions = $config_global['saisons'][$saison_active];
     $tous_les_matchs = [];
+    $toutes_phases = [];
 
     foreach ($competitions as $slug => $conf) {
-        $donnees = recupererDonnees($slug, null, $saison_active);
+        if (!empty($conf['phases'])) {
+            foreach (array_keys($conf['phases']) as $p_id) {
+                $toutes_phases[(int)$p_id] = (int)$p_id;
+            }
+        }
+
+        $donnees = recupererDonnees($slug, $phase_demandee, $saison_active);
         $equipe_cible = $donnees['equipe_cible'];
 
         foreach ($donnees['matches'] as $m) {
@@ -31,6 +38,11 @@ function recupererCalendrierGlobal($saison = null) {
         }
     }
 
+    sort($toutes_phases);
+    $phase_active = ($phase_demandee !== null && in_array((int)$phase_demandee, $toutes_phases, true))
+        ? (int)$phase_demandee
+        : (!empty($toutes_phases) ? end($toutes_phases) : 1);
+
     usort($tous_les_matchs, function($a, $b) {
         return strcmp($a['raw_date'], $b['raw_date']);
     });
@@ -39,6 +51,8 @@ function recupererCalendrierGlobal($saison = null) {
         'club' => $club_info,
         'saison_active' => $saison_active,
         'liste_saisons' => array_keys($config_global['saisons']),
+        'phase_active' => $phase_active,
+        'liste_phases' => array_values($toutes_phases),
         'matches' => $tous_les_matchs
     ];
 }
@@ -47,7 +61,7 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
     // =============================================================
     // 1. CHARGEMENT CONFIGURATION UNIQUE (CENTRALISÉE)
     // =============================================================
-    $config_file = "config.json";
+    $config_file = __DIR__ . "/../config/config.json";
     $config_json = @file_get_contents($config_file);
     if (!$config_json) die("Erreur : Fichier de configuration unique '$config_file' introuvable.");
     
@@ -56,26 +70,35 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
     
     // Extraction de la saison par défaut si non spécifiée
     $saison_par_defaut = $config_global['saison_par_defaut'] ?? '2026_2027';
-    if ($saison === null) {
+    if ($saison === null || !isset($config_global['saisons'][$saison])) {
         $saison = $saison_par_defaut;
     }
     
     // Sécurité API : La saison active pour la FFF est celle définie par défaut dans config.json
     $saison_actuelle = $saison_par_defaut; 
-    
-    // Vérification de l'existence de la saison demandée dans le JSON
-    if (!isset($config_global['saisons'][$saison])) {
-        die("Erreur : La saison '$saison' n'existe pas dans le fichier de configuration.");
-    }
-    
     $competitions_saison = $config_global['saisons'][$saison];
 
-    // Extraction des compétitions pour l'accueil si le slug est vide (Utile pour index.php)
+    // Extraction des compétitions & phases pour l'accueil si le slug est vide (index.php)
     if ($compet_slug === null) {
+        $toutes_phases = [];
+        foreach ($competitions_saison as $conf_item) {
+            if (!empty($conf_item['phases'])) {
+                foreach (array_keys($conf_item['phases']) as $p_id) {
+                    $toutes_phases[(int)$p_id] = (int)$p_id;
+                }
+            }
+        }
+        sort($toutes_phases);
+        $phase_active = ($phase_demandee !== null && in_array((int)$phase_demandee, $toutes_phases, true))
+            ? (int)$phase_demandee
+            : (!empty($toutes_phases) ? end($toutes_phases) : 1);
+
         return [
             'club' => $club_info,
             'saison_active' => $saison,
             'liste_saisons' => array_keys($config_global['saisons']),
+            'phase_active' => $phase_active,
+            'liste_phases' => array_values($toutes_phases),
             'competitions' => $competitions_saison
         ];
     }
@@ -86,20 +109,15 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
 
     $conf = $competitions_saison[$compet_slug];
     
-    // SÉLECTION DE LA PHASE
+    // SÉLECTION DE LA PHASE (avec repli automatique sur la plus récente disponible)
     if (!isset($conf['phases']) || empty($conf['phases'])) {
         die("Erreur : Aucune phase configurée pour la catégorie '$compet_slug' en saison $saison.");
     }
 
-    // Si aucune phase n'est demandée, on prend automatiquement la plus récente (la plus élevée)
-    if ($phase_demandee === null) {
+    if ($phase_demandee === null || !isset($conf['phases'][$phase_demandee])) {
         $les_phases = array_keys($conf['phases']);
         rsort($les_phases);
         $phase_demandee = $les_phases[0];
-    }
-
-    if (!isset($conf['phases'][$phase_demandee])) {
-        die("Erreur : La phase '$phase_demandee' n'existe pas pour '$compet_slug' en saison $saison.");
     }
 
     // On extrait la configuration de la phase sélectionnée
@@ -107,7 +125,7 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
     $api['phase_id'] = $phase_demandee;
     
     // Le nom du cache intègre la saison ET le numéro de la phase
-    $cache_file = "cache_{$saison}_{$compet_slug}_phase{$api['phase_id']}.json";
+    $cache_file = __DIR__ . "/../cache/cache_{$saison}_{$compet_slug}_phase{$api['phase_id']}.json";
     
     // =============================================================
     // 2. VÉRIFICATION DU CACHE & LOGIQUE DE GEL
@@ -128,11 +146,9 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
     // 3. TÉLÉCHARGEMENT SÉCURISÉ (BASCULE AUTOMATIQUE RESULTAT / MATCHS)
     // =============================================================
     if ($doit_telecharger) {
-        // Si cl_no est présent (ex: U14), on utilise la route /matchs avec filtre clNo
         if (!empty($api['cl_no'])) {
             $url = "https://api-dofa.fff.fr/api/compets/{$api['compet_id']}/phases/{$api['phase_id']}/poules/{$api['poule_id']}/matchs?clNo={$api['cl_no']}&page=1&itemsPerPage=100";
         } else {
-            // Route classique /resultat pour les autres catégories
             $url = "https://api-dofa.fff.fr/api/compets/{$api['compet_id']}/phases/{$api['phase_id']}/poules/{$api['poule_id']}/resultat";
             $url .= "?ma_dat%5Bafter%5D={$api['date_start']}&ma_dat%5Bbefore%5D={$api['date_end']}&itemsPerPage=100";
         }
@@ -193,12 +209,17 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
 
     $matches = $data['hydra:member'];
 
+    // Tri chronologique brut en amont pour garantir l'ordre exact de la "Forme" (5 derniers matchs)
+    usort($matches, function($a, $b) {
+        $da = substr($a['date'] ?? $a['initial_date'] ?? '', 0, 10);
+        $db = substr($b['date'] ?? $b['initial_date'] ?? '', 0, 10);
+        return strcmp($da, $db);
+    });
+
     $titre_dynamique = $conf['titre'];
-    if (!empty($matches[0]['poule']['name'])) {
-        $poule_reelle = $matches[0]['poule']['name'];
-        if (strpos(strtoupper($titre_dynamique), strtoupper($poule_reelle)) === false) {
-            $titre_dynamique .= " - " . $poule_reelle;
-        }
+    $poule_reelle = $matches[0]['poule']['name'] ?? '';
+    if (!empty($poule_reelle) && strpos(strtoupper($titre_dynamique), strtoupper($poule_reelle)) === false) {
+        $titre_dynamique .= " - " . $poule_reelle;
     }
 
     $last_update = date("d/m/Y H:i", filemtime($cache_file));
@@ -256,11 +277,9 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
 
         $is_forfeit_general = false;
 
-        // Si l'équipe est en forfait général (status "E" et pas de score brut)
         if (($match['status'] ?? '') === 'E' && $raw_home_score === null && $is_forfeit) {
             $is_forfeit_general = true;
 
-            // RÈGLE : On n'applique le 3-0 et le comptage au classement QUE si la date du match est arrivée/dépassée
             if ($raw_date_str <= $today_date) {
                 if ($is_forfeit_home) {
                     $home_score = 0;
@@ -304,7 +323,6 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
             $match_url = "https://epreuves.fff.fr/competition/match/{$ma_no}-{$slug_home}-{$slug_away}/match";
         }
 
-        // On ne calcule le classement virtuel que si on n'est pas en mode "calendrier seul"
         if (!$mode_calendrier_seul) {
             $teams_init = [
                 $home_team => ['logo' => $match['home']['club']['logo'] ?? '', 'display' => $home_display],
@@ -315,7 +333,8 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
                 if (!isset($classement[$team_raw])) {
                     $classement[$team_raw] = [
                         'Logo' => $info['logo'], 'Nom' => $info['display'], 
-                        'Joué' => 0, 'Gagné' => 0, 'Nul' => 0, 'Perdu' => 0, 'BP' => 0, 'BC' => 0, 'Points' => 0, 'Diff' => 0
+                        'Joué' => 0, 'Gagné' => 0, 'Nul' => 0, 'Perdu' => 0, 'BP' => 0, 'BC' => 0, 'Points' => 0, 'Diff' => 0,
+                        'Forme' => []
                     ];
                 }
             }
@@ -326,12 +345,24 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
                 $classement[$away_team]['BP'] += $away_score; $classement[$away_team]['BC'] += $home_score;
 
                 if ($home_score > $away_score) {
-                    $classement[$home_team]['Gagné']++; $classement[$home_team]['Points'] += 3; $classement[$away_team]['Perdu']++;
+                    $classement[$home_team]['Gagné']++;
+                    $classement[$home_team]['Points'] += 3;
+                    $classement[$home_team]['Forme'][] = 'V';
+                    $classement[$away_team]['Perdu']++;
+                    $classement[$away_team]['Forme'][] = 'D';
                 } elseif ($home_score < $away_score) {
-                    $classement[$away_team]['Gagné']++; $classement[$away_team]['Points'] += 3; $classement[$home_team]['Perdu']++;
+                    $classement[$away_team]['Gagné']++;
+                    $classement[$away_team]['Points'] += 3;
+                    $classement[$away_team]['Forme'][] = 'V';
+                    $classement[$home_team]['Perdu']++;
+                    $classement[$home_team]['Forme'][] = 'D';
                 } else {
-                    $classement[$home_team]['Nul']++; $classement[$home_team]['Points']++;
-                    $classement[$away_team]['Nul']++; $classement[$away_team]['Points']++;
+                    $classement[$home_team]['Nul']++;
+                    $classement[$home_team]['Points']++;
+                    $classement[$home_team]['Forme'][] = 'N';
+                    $classement[$away_team]['Nul']++;
+                    $classement[$away_team]['Points']++;
+                    $classement[$away_team]['Forme'][] = 'N';
                 }
             }
         }
@@ -395,7 +426,8 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
 
     if (!$mode_calendrier_seul) {
         foreach ($classement as $nom_brut => $vals) { 
-            $classement[$nom_brut]['Diff'] = $vals['BP'] - $vals['BC']; 
+            $classement[$nom_brut]['Diff'] = $vals['BP'] - $vals['BC'];
+            $classement[$nom_brut]['Forme'] = array_slice($vals['Forme'], -5);
         }
         
         usort($classement, function ($a, $b) { 
@@ -409,6 +441,7 @@ function recupererDonnees($compet_slug, $phase_demandee = null, $saison = null) 
     return [
         'club' => $club_info,
         'titre' => $titre_dynamique,
+        'poule_name' => $poule_reelle,
         'last_update' => $last_update,
         'equipe_cible' => $equipe_cible,
         'classement' => $classement,
