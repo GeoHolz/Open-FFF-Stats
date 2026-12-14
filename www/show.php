@@ -110,9 +110,11 @@ foreach ($matches as $idx => $m) {
     <meta name="theme-color" content="#0b1222">
     <script>if(localStorage.getItem('coup_denvoi_theme')==='light')document.documentElement.setAttribute('data-theme','light');</script>
     <link rel="stylesheet" href="assets/css/style.css?v=<?php echo filemtime('assets/css/style.css'); ?>">
+<link rel="icon" type="image/png" href="/assets/icons/favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+    <link rel="shortcut icon" href="/assets/icons/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16x16.png">
+    <meta name="apple-mobile-web-app-title" content="Coup d'Envoi">
     <link rel="manifest" href="/site.webmanifest">
     <script src="assets/js/app.js?v=<?php echo filemtime('assets/js/app.js'); ?>" defer></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
