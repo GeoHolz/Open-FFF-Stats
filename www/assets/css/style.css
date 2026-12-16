@@ -931,7 +931,7 @@ table.standings-table td:not(.col-equipe) {
     border-radius: 12px;
     padding: 12px 16px;
     display: grid;
-    grid-template-columns: 145px 1fr 38px;
+    grid-template-columns: 145px 1fr;
     align-items: center;
     gap: 14px;
     box-shadow: var(--shadow-card);

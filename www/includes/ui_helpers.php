@@ -92,7 +92,6 @@ function renderMatchCard(array $m, array $options = []): void {
                     - <?php echo $m['heure']; ?>
                 </span>
             </div>
-            <span class="match-card-mobile-hint">ℹ️</span>
         </div>
 
         <!-- Centre : Duel Domicile / Score / Extérieur -->
@@ -139,10 +138,6 @@ function renderMatchCard(array $m, array $options = []): void {
             </div>
         </div>
 
-        <!-- Colonne droite (PC) : Bouton Infos -->
-        <div class="match-card-action">
-            <button type="button" class="btn-match-info" title="Détails du match, terrain et FFF">ℹ️</button>
-        </div>
     </div>
     <?php
 }
